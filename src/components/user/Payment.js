@@ -11,16 +11,42 @@ import "../../App.css";
 
 const API_BASE_URL = "http://localhost:8000";
 
+function getPaymentSystemName(cardNumber) {
+  if (
+    !cardNumber ||
+    typeof cardNumber !== "string" ||
+    cardNumber.length === 0
+  ) {
+    return "Unknown";
+  }
+
+  switch (cardNumber[0]) {
+    case "4":
+      return "Visa";
+    case "5":
+      return "MasterCard";
+    case "6":
+      return "UnionPay";
+    case "2":
+      return "Mir";
+    default:
+      return "Swift";
+  }
+}
+
 function Payment({ token }) {
   const [playerID, setPlayerID] = useState(null);
   const [paymentCards, setPaymentCards] = useState([]);
   const [selectedCardID, setSelectedCardID] = useState(null);
-  const [selectedTopUpAmount, setSelectedTopUpAmount] = useState(null);
+  const [selectedTopUpAmount, setSelectedTopUpAmount] = useState("");
 
   const [newCardNumber, setNewCardNumber] = useState("");
   const [newCardMM, setNewCardMM] = useState("");
   const [newCardYY, setNewCardYY] = useState("");
   const [newCardCVC, setNewCardCVC] = useState("");
+
+  const [viewCardID, setViewCardID] = useState(null);
+  const [paymentHistory, setPaymentHistory] = useState([]);
 
   useEffect(() => {
     const fetchPlayer = async () => {
@@ -40,6 +66,7 @@ function Payment({ token }) {
 
     fetchPlayer();
     fetchPaymentCards();
+    fetchPaymentHistory();
   }, [token]);
 
   const fetchPaymentCards = async () => {
@@ -63,7 +90,7 @@ function Payment({ token }) {
         `${API_BASE_URL}/payment_cards/`,
         {
           player_id: playerID,
-          card_number: newCardNumber,
+          card_number: newCardNumber.replaceAll("-", ""),
           card_mm: parseInt(newCardMM),
           card_yy: parseInt(newCardYY),
           card_cvc: parseInt(newCardCVC),
@@ -91,13 +118,16 @@ function Payment({ token }) {
         `${API_BASE_URL}/top_up_balance/`,
         {
           card_id: selectedCardID,
-          amount: selectedTopUpAmount,
+          amount: parseFloat(selectedTopUpAmount),
         },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
       alert("Баланс успешно пополнен!");
+      setSelectedCardID(null);
+      setSelectedTopUpAmount("");
+      fetchPaymentHistory();
     } catch (error) {
       console.error("Error top up balance:", error);
       alert("Failed to top up balance. Check the console for details.");
@@ -113,6 +143,9 @@ function Payment({ token }) {
       setPaymentCards(
         paymentCards.filter((paymentCard) => paymentCard.id !== paymentCardID)
       );
+      setPaymentHistory(
+        paymentHistory.filter((history) => history.payment_card_id !== paymentCardID)
+      );
       alert("Карта успешно удалена!");
     } catch (error) {
       console.error("Error payment card deleting:", error);
@@ -120,9 +153,54 @@ function Payment({ token }) {
     }
   };
 
+  const fetchPaymentHistory = async () => {
+    try {
+      if (viewCardID) {
+        const response = await axios.get(
+          `${API_BASE_URL}/payment_history/player/${viewCardID}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setPaymentHistory(response.data);
+      } else {
+        const response = await axios.get(
+          `${API_BASE_URL}/payment_history/player/all`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setPaymentHistory(response.data);
+      }
+    } catch (error) {
+      console.error("Error fetching payment history:", error);
+      alert("Failed to fetch payment history. Check the console for details.");
+    }
+  };
+
+  const formatCardNumber = (input) => {
+    const cleanedInput = input.replace(/\D/g, "");
+    const groups = cleanedInput.match(/.{1,4}/g);
+    if (groups) {
+      return groups.join("-");
+    }
+    return "";
+  };
+
+  const handleCardNumberChange = (e) => {
+    const inputValue = e.target.value;
+    const formattedValue = formatCardNumber(inputValue);
+    setNewCardNumber(formattedValue);
+  };
+
   const handleSelectedCardChange = (event) => {
     const selectedValue = event.target.value;
     setSelectedCardID(selectedValue === "all" ? null : selectedValue);
+  };
+
+  const handleViewCardChange = (event) => {
+    const selectedValue = event.target.value;
+    setViewCardID(selectedValue === "all" ? null : selectedValue);
   };
 
   return (
@@ -140,12 +218,12 @@ function Payment({ token }) {
                   >
                     X
                   </button>
-                  {paymentCard.card_number.substr(0, 4) == "2200" ? (
-                    <div className="Payment-card-icon Mir-icon"></div>
-                  ) : (
-                    <div className="Payment-card-icon Visa-icon"></div>
-                  )}
-
+                  <div
+                    className={
+                      "Payment-card-icon " +
+                      getPaymentSystemName(paymentCard.card_number)
+                    }
+                  ></div>
                   <p>
                     {"****" +
                       paymentCard.card_number.substr(12, 4) +
@@ -163,13 +241,15 @@ function Payment({ token }) {
           </div>
           <div className="Add-payment-card-wrapper">
             <div className="Add-payment-card">
+              <div className="Add-payment-card-strip"></div>
               <div className="Add-payment-card-number">
                 <input
                   type="text"
                   className="form-control card-number-form"
                   placeholder="XXXX-XXXX-XXXX-XXXX"
                   value={newCardNumber}
-                  onChange={(e) => setNewCardNumber(e.target.value)}
+                  onChange={handleCardNumberChange}
+                  maxLength="19"
                 />
               </div>
               <div className="Add-payment-card-info">
@@ -180,6 +260,7 @@ function Payment({ token }) {
                     placeholder="MM"
                     value={newCardMM}
                     onChange={(e) => setNewCardMM(e.target.value)}
+                    maxLength="2"
                   />
                   <input
                     type="text"
@@ -187,6 +268,7 @@ function Payment({ token }) {
                     placeholder="YY"
                     value={newCardYY}
                     onChange={(e) => setNewCardYY(e.target.value)}
+                    maxLength="2"
                   />
                 </div>
                 <input
@@ -195,6 +277,7 @@ function Payment({ token }) {
                   placeholder="CVV/CVC"
                   value={newCardCVC}
                   onChange={(e) => setNewCardCVC(e.target.value)}
+                  maxLength="3"
                 />
               </div>
             </div>
@@ -217,7 +300,11 @@ function Payment({ token }) {
               <option value="all">Выберите способ оплаты</option>
               {paymentCards.map((paymentCard) => (
                 <option key={paymentCard.id} value={paymentCard.id}>
-                  {"MIR ****" + paymentCard.card_number.substr(12, 4)}
+                  {getPaymentSystemName(
+                    paymentCard.card_number
+                  ).toLocaleUpperCase() +
+                    " ****" +
+                    paymentCard.card_number.substr(12, 4)}
                 </option>
               ))}
             </select>
@@ -239,6 +326,71 @@ function Payment({ token }) {
             </div>
           </div>
         </form>
+      </div>
+
+      <div className="Cabura-wrapper">
+        <h2 className="Chapter-title">История пополнений</h2>
+        <div className="Select-wrapper">
+          <select
+            className="Select-combobox"
+            onChange={handleViewCardChange}
+            value={viewCardID || "all"}
+          >
+            <option value="all">Все карты</option>
+            {paymentCards.map((paymentCard) => (
+              <option key={paymentCard.id} value={paymentCard.id}>
+                {getPaymentSystemName(
+                  paymentCard.card_number
+                ).toLocaleUpperCase() +
+                  " ****" +
+                  paymentCard.card_number.substr(12, 4)}
+              </option>
+            ))}
+          </select>
+          <button className="Select-button" onClick={fetchPaymentHistory}>
+            Применить фильтр
+          </button>
+        </div>
+
+        <div className="Games-history-wraper">
+          <table className="games-history-table">
+            <thead>
+              <tr>
+                <th>Номер карты</th>
+                <th>Система платежей</th>
+                <th>Срок действия</th>
+                <th>Сумма</th>
+                <th>Дата</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paymentHistory.map((history) => (
+                <tr
+                  key={history.id}
+                  className={history.amount > 0 ? "win-row" : "lose-row"}
+                >
+                  <td>
+                    {history.card_number.substr(0, 4) +
+                      "-****-****-" +
+                      history.card_number.substr(12, 4)}
+                  </td>
+                  <td>
+                    <div
+                      className={
+                        "Payment-card-icon " +
+                        getPaymentSystemName(history.card_number)
+                      }
+                    ></div>
+                  </td>
+                  <td>{history.card_mm + " / " + history.card_yy}</td>
+                  <td>{history.amount.toFixed(2)}</td>
+                  <td>{new Date(history.date).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {paymentHistory.length === 0 && <p>История пополнений пуста</p>}
+        </div>
       </div>
     </div>
   );

@@ -122,7 +122,7 @@ function GamesHistory({ token }) {
             ))}
           </tbody>
         </table>
-        {gameHistory.length === 0 && <p>История игр пуста.</p>}
+        {gameHistory.length === 0 && <p>История игр пуста</p>}
       </div>
     </div>
   );

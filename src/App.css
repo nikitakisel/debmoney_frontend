@@ -732,12 +732,24 @@ body.dark .Select-button:hover {
   margin-right: 20px;
 }
 
-.Mir-icon {
+.Visa {
+ background-image: url('./img/visa_logo.png');
+}
+
+.MasterCard {
+  background-image: url('./img/mastercard.png');
+}
+
+.UnionPay {
+  background-image: url('./img/union_pay.png');
+}
+
+.Mir {
   background-image: url('./img/mir_pos.png');
 }
 
-.Visa-icon {
- background-image: url('./img/visa_logo.png');
+.Swift {
+  background-image: url('./img/swift_payment.png');
 }
 
 .Add-payment-card-wrapper button {
@@ -745,28 +757,37 @@ body.dark .Select-button:hover {
 }
 
 .Add-payment-card {
-  width: 60%;
-  height: 250px;
-  padding: 0 20px;
+  width: 70%;
+  height: 280px;
   margin: 0 auto;
   border-radius: 20px;
+  padding-top: 25px;
   margin-bottom: 30px;
   background-color: #ededed;
   box-shadow: 0 0 10px #ccc;
 }
 
+.Add-payment-card-strip {
+  display: block;
+  width: 100%;
+  height: 40px;
+  background-color: #333;
+}
+
 .Add-payment-card-number {
   margin-bottom: 70px;
+  padding: 0 20px;
 }
 
 .Add-payment-card-info {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  padding: 0 25px;
 }
 
 .Add-payment-card-date {
-  width: 70%;
+  width: 65%;
   display: flex;
   flex-direction: wrap;
   justify-content: start;
@@ -779,7 +800,7 @@ body.dark .Select-button:hover {
 
 .card-date-form {
   width: 10%;
-  margin-left: 6px;
+  margin-right: 6px;
 }
 
 .card-cvc-form {

@@ -6,13 +6,13 @@ import '../App.css';
 const API_BASE_URL = 'http://localhost:8000';
 
 function Register({ setAuthToken }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [surname, setSurname] = useState('');
-  const [name, setName] = useState('');
-  const [birthdate, setBirthdate] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [surname, setSurname] = useState("");
+  const [name, setName] = useState("");
+  const [birthdate, setBirthdate] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,6 +27,14 @@ function Register({ setAuthToken }) {
         phone,
       });
       setAuthToken(response.data.access_token);
+      alert("Успешная регистрация!");
+      setUsername("");
+      setPassword("");
+      setSurname("");
+      setName("");
+      setBirthdate("");
+      setEmail("");
+      setPhone("");
     } catch (error) {
       console.error('Registration failed:', error);
       alert('Registration failed. Check the console for details.');
