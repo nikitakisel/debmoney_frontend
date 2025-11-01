@@ -15,6 +15,7 @@ import Dice from "./Dice";
 import Roulette from "./Roulette";
 import Bombs from "./Bombs";
 import GamesHistory from "./GamesHistory";
+import Payment from "./Payment";
 import MyProfile from "./MyProfile";
 
 function Dashboard({ token }) {
@@ -49,6 +50,11 @@ function Dashboard({ token }) {
               История игр
             </button>
           </li>
+          <li className={activeTab === "payment" ? "active" : ""}>
+            <button onClick={() => setActiveTab("payment")}>
+              Оплата
+            </button>
+          </li>
           <li className={activeTab === "myProfile" ? "active" : ""}>
             <button onClick={() => setActiveTab("myProfile")}>
               Мой профиль
@@ -62,6 +68,7 @@ function Dashboard({ token }) {
         {activeTab === "dice" && <Dice token={token} />}
         {activeTab === "roulette" && <Roulette token={token} />}
         {activeTab === "gamesHistory" && <GamesHistory token={token} />}
+        {activeTab === "payment" && <Payment token={token} />}
         {activeTab === "myProfile" && <MyProfile token={token} />}
       </div>
     </div>

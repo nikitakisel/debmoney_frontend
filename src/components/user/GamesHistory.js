@@ -12,7 +12,6 @@ import "../../App.css";
 const API_BASE_URL = "http://localhost:8000";
 
 function GamesHistory({ token }) {
-  // const [playerID, setPlayerID] = useState(null);
   const [gameTypeID, setGameTypeID] = useState(null);
   const [gameTypes, setGameTypes] = useState([]);
   const [gameHistory, setGameHistory] = useState([]);
@@ -81,7 +80,7 @@ function GamesHistory({ token }) {
 
   return (
     <div className="Cabura-wrapper">
-      <h2 className="Chapter-title">История Игр</h2>
+      <h2 className="Chapter-title">История игр</h2>
       <div className="Select-wrapper">
         <select
           className="Select-combobox"
@@ -104,7 +103,6 @@ function GamesHistory({ token }) {
         <table className="games-history-table">
           <thead>
             <tr>
-              <th>ID</th>
               <th>Игра</th>
               <th>Ставка</th>
               <th>Коэффициент</th>
@@ -115,11 +113,10 @@ function GamesHistory({ token }) {
           <tbody>
             {gameHistory.map((history) => (
               <tr key={history.id} className={history.is_win ? "win-row" : "lose-row"}>
-                <td>{history.id}</td>
                 <td>{history.game_name}</td>
-                <td>{history.bet_amount}</td>
-                <td>{history.coefficient}</td>
-                <td>{history.winning_amount}</td>
+                <td>{history.bet_amount.toFixed(2)}</td>
+                <td>{history.coefficient.toFixed(2)}</td>
+                <td>{history.winning_amount.toFixed(2)}</td>
                 <td>{new Date(history.date).toLocaleString()}</td>
               </tr>
             ))}
@@ -132,11 +129,3 @@ function GamesHistory({ token }) {
 }
 
 export default GamesHistory;
-
-
-
-
-
-
-
-

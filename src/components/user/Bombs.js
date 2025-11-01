@@ -6,6 +6,7 @@ const API_BASE_URL = "http://localhost:8000";
 
 function Bombs({ token }) {
   const [playerID, setPlayerID] = useState(null);
+  const [playerBalance, setPlayerBalance] = useState(0.0);
   const [betAmount, setBetAmount] = useState(0.0);
 
   const [availableBombCounts, setAvailableBombCounts] = useState([]); // Список вариантов выбора кол-ва бомб
@@ -39,6 +40,7 @@ function Bombs({ token }) {
           }
         );
         setPlayerID(getPlayerIdResponse.data.id);
+        fetchPlayerBalance(getPlayerIdResponse.data.id);
       } catch (error) {
         console.error("Error fetching resident info:", error);
         alert("Failed to fetch resident info. Check the console for details.");
@@ -49,15 +51,19 @@ function Bombs({ token }) {
     fetchPlayer();
   }, [token]);
 
-  const handleStartCabura = async () => {
-    setGameStarted(false);
-    setBombs([]);
-    setXMoney(1);
-    setDiamondsLeft(25 - selectedBombCount);
-    setCaburaButtonsLeft(25);
-    const initialBoard = Array.from({ length: 25 }, (_, i) => [i, "?"]);
-    setCaburaBoard(initialBoard);
+  const fetchPlayerBalance = async (id) => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/players/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setPlayerBalance(response.data.balance);
+    } catch (error) {
+      console.error("Error fetching player balance:", error);
+      alert("Failed to fetch player balance. Check the console for details.");
+    }
+  };
 
+  const handleStartCabura = async () => {
     try {
       const response = await axios.post(
         `${API_BASE_URL}/bet/`,
@@ -69,26 +75,36 @@ function Bombs({ token }) {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
+      fetchPlayerBalance(playerID);
+      setGameStarted(false);
+
+      setBombs([]);
+      setXMoney(1.0);
+      setDiamondsLeft(25 - selectedBombCount);
+      setCaburaButtonsLeft(25);
+
+      const initialBoard = Array.from({ length: 25 }, (_, i) => [i, "?"]);
+      setCaburaBoard(initialBoard);
+
+      try {
+        const response = await axios.get(
+          `${API_BASE_URL}/bombs/${selectedBombCount}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        const generatedBombs = response.data.bombs_indexes;
+        setBombs(generatedBombs);
+        setGameStarted(true);
+        console.log("Bombs generated:", generatedBombs);
+      } catch (error) {
+        console.error("Error getting bombs:", error);
+        alert("Failed to get bombs. Check the console for details.");
+        setGameStarted(false);
+      }
     } catch (error) {
       console.error("Error minusing deposit:", error);
       alert("Failed to minus deposit. Check the console for details.");
-    }
-
-    try {
-      const response = await axios.get(
-        `${API_BASE_URL}/bombs/${selectedBombCount}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      const generatedBombs = response.data.bombs_indexes;
-      setBombs(generatedBombs);
-      setGameStarted(true);
-      console.log("Bombs generated:", generatedBombs);
-    } catch (error) {
-      console.error("Error getting bombs:", error);
-      alert("Failed to get bombs. Check the console for details.");
-      setGameStarted(false);
     }
   };
 
@@ -98,11 +114,11 @@ function Bombs({ token }) {
       return;
     }
 
-    // Улучшенный код
     if (bombs.includes(buttonIndex)) {
       showBombs();
-      saveGameResults(false, 0);
+      saveGameResults(false, xMoney);
       setGameStarted(false);
+      setXMoney(0.0);
     } else {
       const newCaburaBoard = caburaBoard.map((tile, index) => {
         if (tile[1] !== "?") {
@@ -112,7 +128,6 @@ function Bombs({ token }) {
         if (index === buttonIndex) {
           const newTile = [...tile];
           newTile[1] = "💎";
-          // console.log("Nice! It's a diamond!");
           setXMoney(
             xMoney * (parseFloat(caburaButtonsLeft) / parseFloat(diamondsLeft))
           );
@@ -124,31 +139,6 @@ function Bombs({ token }) {
       });
       setCaburaBoard(newCaburaBoard);
     }
-
-    // const newCaburaBoard = caburaBoard.map((tile, index) => {
-    //   if (tile[1] !== '?') {
-    //     return tile;
-    //   }
-
-    //   if (index === buttonIndex) {
-    //     const newTile = [...tile];
-    //     if (bombs.includes(buttonIndex)) {
-    //       newTile[1] = '💣';
-    //       // console.log("BOOM! It's a bomb!");
-    //       setGameStarted(false);
-    //     } else {
-    //       newTile[1] = '💎';
-    //       // console.log("Nice! It's a diamond!");
-    //       setXMoney(xMoney * (parseFloat(caburaButtonsLeft) / parseFloat(diamondsLeft)));
-    //       setDiamondsLeft(diamondsLeft - 1);
-    //       setCaburaButtonsLeft(caburaButtonsLeft - 1);
-    //     }
-    //     return newTile;
-    //   }
-    //   return tile;
-    // });
-
-    // setCaburaBoard(newCaburaBoard);
   };
 
   const showBombs = () => {
@@ -167,7 +157,7 @@ function Bombs({ token }) {
     setCaburaBoard(newCaburaBoard);
   };
 
-  const saveGameResults = async (isWin, winningAmount) => {
+const saveGameResults = async (isWin, coefficient) => {
     try {
       const response = await axios.post(
         `${API_BASE_URL}/games_history/`,
@@ -175,14 +165,15 @@ function Bombs({ token }) {
           player_id: playerID,
           game_type_id: 1,
           bet_amount: betAmount,
-          coefficient: xMoney,
+          coefficient: coefficient,
           is_win: isWin,
-          winning_amount: winningAmount
+          winning_amount: isWin ? betAmount * coefficient : 0
         },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
+      fetchPlayerBalance(playerID);
     } catch (error) {
       console.error("Error save game history:", error);
       alert("Failed to save game history. Check the console for details.");
@@ -190,7 +181,7 @@ function Bombs({ token }) {
   };
 
   const handleEndGame = () => {
-    saveGameResults(true, betAmount * xMoney);
+    saveGameResults(true, xMoney);
     alert(`Ваш выигрыш: ${betAmount * xMoney}`);
     showBombs();
     setGameStarted(false);
@@ -204,6 +195,7 @@ function Bombs({ token }) {
   return (
     <div className="Cabura-wrapper">
       <h2 className="Chapter-title">Режим "Сапёр"</h2>
+      <h3 className="Chapter-title">Ваш баланс: {playerBalance.toFixed(2)}</h3>
       <div className="Select-wrapper">
         <select
           className="Select-combobox"

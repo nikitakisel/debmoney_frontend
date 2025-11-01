@@ -182,7 +182,7 @@ a:hover {
 }
 
 .Dashboard-nav-list {
-    width: 60%;
+    width: 70%;
     list-style-type: none;
     display: flex;
     flex-direction: row;
@@ -547,6 +547,9 @@ body.dark .Select-button:hover {
 
 
 .Cabura-wrapper {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
   margin-bottom: 40px;
 }
 
@@ -603,43 +606,182 @@ body.dark .Select-button:hover {
   color: white;
 }
 
+.Roulette-ball {
+  width: 100px;
+  height: 100px;
+  border-radius: 50px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
 
+
+
+/* Стили для таблицы истории игр */
 .games-history-table {
   width: 100%;
-  border-collapse: collapse;
+  border: none;
   margin-top: 20px;
+  margin-bottom: 20px;
   font-size: 14px;
+  border-collapse: separate; 
+  border-spacing: 0 10px; 
 }
 
-.games-history-table th,
-.games-history-table td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: left;
-}
-
-.games-history-table th {
-  background-color: #f2f2f2;
+/* Стили для заголовков таблицы */
+.games-history-table thead th {
   font-weight: bold;
+  text-align: left;
+  border: none;
+  padding: 10px 15px;
+  background: #d8d8d8;
+  font-size: 14px;
+  color: #333;
 }
 
-.games-history-table tbody tr:nth-child(even) {
-  background-color: #f9f9f9;
+/* Закругление углов для первой и последней ячейки заголовка */
+.games-history-table thead tr th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.games-history-table thead tr th:last-child {
+  border-radius: 0 8px 8px 0;
 }
 
-.games-history-table tbody tr:hover {
-  background-color: #e0e0e0;
+/* Стили для ячеек тела таблицы */
+.games-history-table tbody td {
+  text-align: left;
+  border: none; /* Убираем границы ячеек тела */
+  padding: 10px 15px;
+  font-size: 14px;
+  vertical-align: middle; /* Выравнивание по центру по вертикали */
+  background-color: #ffffff; /* Дефолтный белый фон для всех ячеек */
+  color: #333;
 }
 
-.win-row {
-  background-color: #d4edda; /* Светло-зеленый для выигрышей */
+/* Закругление углов для первой и последней ячейки каждой строки тела */
+.games-history-table tbody tr td:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.games-history-table tbody tr td:last-child {
+  border-radius: 0 8px 8px 0;
 }
 
-.lose-row {
-  background-color: #f8d7da; /* Светло-красный для проигрышей */
+.games-history-table tbody tr:nth-child(even) td {
+  background: #f3f3f3;
 }
+
+/* Стили для выигрышных строк */
+.games-history-table tbody tr.win-row td {
+  background-color: #d4edda;
+}
+
+/* Стили для проигрышных строк */
+.games-history-table tbody tr.lose-row td {
+  background-color: #f8d7da;
+}
+
+/* Эффект при наведении на строку */
+.games-history-table tbody tr:hover td {
+  background-color: #e9ecef; /* Более темный фон при наведении */
+}
+
+/* Переопределение hover для win/lose строк, чтобы они тоже меняли оттенок */
+.games-history-table tbody tr.win-row:hover td {
+  background-color: #c3e6cb; /* Чуть темнее зеленый при наведении */
+}
+
+.games-history-table tbody tr.lose-row:hover td {
+  background-color: #f5c6cb; /* Чуть темнее красный при наведении */
+}
+
 
 .Games-history-wraper {
   overflow-x: auto; /* Добавляет горизонтальную прокрутку, если таблица не помещается */
+  padding: 0 10px; /* Небольшой отступ по бокам, чтобы закругления были видны */
+}
+
+/* Стили для сообщения "История игр пуста" */
+.Games-history-wraper p {
+  text-align: center;
+  color: #6c757d;
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+
+.Payment-card-wrapper {
+  display: flex;
+  flex-direction: wrap;
+  justify-content: space-between;
+}
+
+.Payment-card-info {
+  display: flex;
+  flex-direction: wrap;
+  align-items: center;
+}
+
+.Payment-card-icon {
+  background-size: contain; 
+  background-repeat: no-repeat;
+  width: 50px;
+  height: 50px;
+  margin-left: 15px;
+  margin-right: 20px;
+}
+
+.Mir-icon {
+  background-image: url('./img/mir_pos.png');
+}
+
+.Visa-icon {
+ background-image: url('./img/visa_logo.png');
+}
+
+.Add-payment-card-wrapper button {
+  width: 60%;
+}
+
+.Add-payment-card {
+  width: 60%;
+  height: 250px;
+  padding: 0 20px;
+  margin: 0 auto;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  background-color: #ededed;
+  box-shadow: 0 0 10px #ccc;
+}
+
+.Add-payment-card-number {
+  margin-bottom: 70px;
+}
+
+.Add-payment-card-info {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.Add-payment-card-date {
+  width: 70%;
+  display: flex;
+  flex-direction: wrap;
+  justify-content: start;
+}
+
+.card-number-form {
+  width: 90%;
+  margin-top: 30px;
+}
+
+.card-date-form {
+  width: 10%;
+  margin-left: 6px;
+}
+
+.card-cvc-form {
+  width: 20%;
 }

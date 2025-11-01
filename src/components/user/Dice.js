@@ -6,6 +6,7 @@ const API_BASE_URL = "http://localhost:8000";
 
 function Dice({ token }) {
   const [playerID, setPlayerID] = useState(null);
+  const [playerBalance, setPlayerBalance] = useState(0.0);
   const [betAmount, setBetAmount] = useState(0.0);
 
   const [xMoney, setXMoney] = useState(1.0);
@@ -31,6 +32,7 @@ function Dice({ token }) {
           }
         );
         setPlayerID(getPlayerIdResponse.data.id);
+        fetchPlayerBalance(getPlayerIdResponse.data.id);
       } catch (error) {
         console.error("Error fetching resident info:", error);
         alert("Failed to fetch resident info. Check the console for details.");
@@ -41,7 +43,42 @@ function Dice({ token }) {
     fetchPlayer();
   }, [token]);
 
-  const makeBet = async () => {
+  const fetchPlayerBalance = async (id) => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/players/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setPlayerBalance(response.data.balance);
+    } catch (error) {
+      console.error("Error fetching player balance:", error);
+      alert("Failed to fetch player balance. Check the console for details.");
+    }
+  };
+
+  const saveGameResults = async (isWin, coefficient) => {
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/games_history/`,
+        {
+          player_id: playerID,
+          game_type_id: 2,
+          bet_amount: betAmount,
+          coefficient: coefficient,
+          is_win: isWin,
+          winning_amount: isWin ? betAmount * coefficient : 0
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      fetchPlayerBalance(playerID);
+    } catch (error) {
+      console.error("Error save game history:", error);
+      alert("Failed to save game history. Check the console for details.");
+    }
+  };
+
+  const handleDice = async (isLower) => {
     try {
       const response = await axios.post(
         `${API_BASE_URL}/bet/`,
@@ -53,65 +90,30 @@ function Dice({ token }) {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
+
+      try {
+        const getDiceResponse = await axios.get(`${API_BASE_URL}/dice`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const diceResponseGeneratedValue = getDiceResponse.data.dice_value;
+
+        if (isLower) {
+          setXMoney(diceResponseGeneratedValue <= selectedMiddleValue ? 100.0 / selectedMiddleValue : 0);
+          saveGameResults(diceResponseGeneratedValue <= selectedMiddleValue, 100.0 / selectedMiddleValue);
+        } else {
+          setXMoney(diceResponseGeneratedValue >= selectedMiddleValue ? 100.0 / (100 - selectedMiddleValue) : 0);
+          saveGameResults(diceResponseGeneratedValue >= selectedMiddleValue, 100.0 / (100 - selectedMiddleValue));
+        }
+
+        setGeneratedValue(diceResponseGeneratedValue);
+        
+      } catch (error) {
+        console.error("Error fetching resident info:", error);
+        alert("Failed to fetch resident info. Check the console for details.");
+      }
     } catch (error) {
       console.error("Error minusing deposit:", error);
       alert("Failed to minus deposit. Check the console for details.");
-    }
-  };
-
-  const saveGameResults = async (isWin, winningAmount) => {
-    try {
-      const response = await axios.post(
-        `${API_BASE_URL}/games_history/`,
-        {
-          player_id: playerID,
-          game_type_id: 2,
-          bet_amount: betAmount,
-          coefficient: xMoney,
-          is_win: isWin,
-          winning_amount: winningAmount
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-    } catch (error) {
-      console.error("Error save game history:", error);
-      alert("Failed to save game history. Check the console for details.");
-    }
-  };
-
-  const handleDice = async (isLower) => {
-    makeBet();
-    try {
-      const getDiceResponse = await axios.get(`${API_BASE_URL}/dice`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const diceResponseGeneratedValue = getDiceResponse.data.dice_value;
-
-      if ((isLower && diceResponseGeneratedValue <= selectedMiddleValue) || (!isLower && diceResponseGeneratedValue >= selectedMiddleValue)) {
-        if (isLower && diceResponseGeneratedValue <= selectedMiddleValue) {
-          setXMoney(100.0 / selectedMiddleValue);
-        } else {
-          setXMoney(100.0 / (100 - selectedMiddleValue));
-        }
-        saveGameResults(true, betAmount * xMoney);
-      } else {
-        setXMoney(0.0);
-        saveGameResults(false, 0);
-      }
-
-      setGeneratedValue(diceResponseGeneratedValue);
-
-      // Логирование
-      // console.log("Выбранная середина: ", selectedMiddleValue);
-      // console.log("Сгенерированное значение: ", diceResponseGeneratedValue);
-      // console.log("Статус: isLower = ", isLower);
-      // console.log("Коэффициент: ", xMoney);
-
-    } catch (error) {
-      console.error("Error fetching resident info:", error);
-      alert("Failed to fetch resident info. Check the console for details.");
     }
   };
 
@@ -121,8 +123,9 @@ function Dice({ token }) {
   };
 
   return (
-    <div>
+    <div className="Cabura-wrapper">
       <h2 className="Chapter-title">Режим "50 на 50"</h2>
+      <h3 className="Chapter-title">Ваш баланс: {playerBalance.toFixed(2)}</h3>
       <div className="Select-wrapper">
         <select
           className="Select-combobox"
@@ -146,15 +149,20 @@ function Dice({ token }) {
       </div>
 
       <div className="Dice-wraper">
-        {xMoney > 0.0 ? 
-          <h1 style={{color: "green"}}>{generatedValue}</h1> :
-          <h1 style={{color: "red"}}>{generatedValue}</h1>
-        }
+        {xMoney ? (
+          <h1 style={{ color: "green" }}>{generatedValue}</h1>
+        ) : (
+          <h1 style={{ color: "red" }}>{generatedValue}</h1>
+        )}
       </div>
 
       <h3 className="Chapter-title">Ваш коэффициент: x{xMoney.toFixed(2)}</h3>
       <div className="Select-wrapper">
-        <button className="Select-button" style={{backgroundColor: "red"}} onClick={() => handleDice(true)}>
+        <button
+          className="Select-button"
+          style={{ backgroundColor: "red" }}
+          onClick={() => handleDice(true)}
+        >
           Меньше
         </button>
         <button className="Select-button" onClick={() => handleDice(false)}>
