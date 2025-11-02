@@ -756,8 +756,12 @@ body.dark .Select-button:hover {
   width: 60%;
 }
 
+.Add-payment-card-wrapper {
+  width: 50%;
+}
+
 .Add-payment-card {
-  width: 70%;
+  width: 80%;
   height: 280px;
   margin: 0 auto;
   border-radius: 20px;

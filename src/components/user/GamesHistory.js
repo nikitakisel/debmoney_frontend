@@ -37,7 +37,9 @@ function GamesHistory({ token }) {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        setGameHistory(response.data);
+        const responseGameHistory = response.data
+        responseGameHistory.reverse()
+        setGameHistory(responseGameHistory);
       } catch (error) {
         console.error("Error fetching games history:", error);
         alert("Failed to fetch game history. Check the console for details.");
@@ -57,7 +59,9 @@ function GamesHistory({ token }) {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        setGameHistory(response.data);
+        const responseGameHistory = response.data
+        responseGameHistory.reverse()
+        setGameHistory(responseGameHistory);
       } else {
         const response = await axios.get(
           `${API_BASE_URL}/games_history/player/all`,
@@ -65,7 +69,9 @@ function GamesHistory({ token }) {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        setGameHistory(response.data);
+        const responseGameHistory = response.data
+        responseGameHistory.reverse()
+        setGameHistory(responseGameHistory);
       }
     } catch (error) {
       console.error("Error fetching games history:", error);

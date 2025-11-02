@@ -185,7 +185,9 @@ function Payment({ token }) {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        setPaymentHistory(response.data);
+        const responsePaymentHistory = response.data
+        responsePaymentHistory.reverse()
+        setPaymentHistory(responsePaymentHistory);
       } else {
         const response = await axios.get(
           `${API_BASE_URL}/payment_history/player/all`,
@@ -193,7 +195,9 @@ function Payment({ token }) {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        setPaymentHistory(response.data);
+        const responsePaymentHistory = response.data
+        responsePaymentHistory.reverse()
+        setPaymentHistory(responsePaymentHistory);
       }
     } catch (error) {
       console.error("Error fetching payment history:", error);
@@ -378,7 +382,7 @@ function Payment({ token }) {
 
             <div className="d-grid gap-2 mt-3">
               <button type="submit" className="btn btn-primary">
-                Пополнить баланс
+                Выполнить операцию
               </button>
             </div>
           </div>
