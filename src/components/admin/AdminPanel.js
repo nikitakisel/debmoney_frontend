@@ -13,71 +13,38 @@ import "../../App.css";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
-import AddTrainingSession from "./training_session/AddTrainingSession";
-import AddTrainingType from "./training_type/AddTrainingType";
-import AddCoach from "./coach/AddCoach";
+import AddGameType from "./training_type/AddGameType";
+import EditGameType from "./training_type/EditGameType";
+import InfoGameTypes from "./training_type/InfoGameTypes";
+
 import AddPost from "./posts/AddPost";
-
-import InfoTrainings from "./training_session/InfoTrainings";
-import InfoTrainingTypes from "./training_type/InfoTrainingTypes";
-import InfoCoaches from "./coach/InfoCoaches";
-import InfoPosts from "./posts/InfoPosts";
-
-import EditTraining from "./training_session/EditTraining";
-import EditTrainingType from "./training_type/EditTrainingType";
-import EditCoach from "./coach/EditCoach";
 import EditPost from "./posts/EditPost";
+import InfoPosts from "./posts/InfoPosts";
 
 import ReportPage from "./ReportPage";
 
 const API_BASE_URL = "http://localhost:8000";
 
 function AdminPanel({ token }) {
-  const [activeTab, setActiveTab] = useState("infoTrainings");
+  const [activeTab, setActiveTab] = useState("infoPosts");
   const [editSthId, setEditSthId] = useState(0);
 
-  const [isTrainingSessionsDropdownOpen, setIsTrainingSessionsDropdownOpen] = useState(false);
-  const [isTrainingTypesDropdownOpen, setIsTrainingTypesDropdownOpen] = useState(false);
-  const [isCoachesDropdownOpen, setIsCoachesDropdownOpen] = useState(false);
+  const [isGameTypesDropdownOpen, setIsGameTypesDropdownOpen] = useState(false);
   const [isNewsDropdownOpen, setIsNewsDropdownOpen] = useState(false);
   const [isReportsDropdownOpen, setIsReportsDropdownOpen] = useState(false);
 
-  const toggleTrainingSessionsDropdown = () => { setIsTrainingSessionsDropdownOpen(true); };
-  const toggleTrainingTypesDropdown = () => { setIsTrainingTypesDropdownOpen(true); };
-  const toggleCoachesDropdown = () => { setIsCoachesDropdownOpen(true); };
+  const toggleGameTypesDropdown = () => { setIsGameTypesDropdownOpen(true); };
   const toggleNewsDropdown = () => { setIsNewsDropdownOpen(true); };
   const toggleReportsDropdown = () => { setIsReportsDropdownOpen(true); };
 
-  const closeTrainingSessionsDropdown = () => { setIsTrainingSessionsDropdownOpen(false); };
-  const closeTrainingTypesDropdown = () => { setIsTrainingTypesDropdownOpen(false); };
-  const closeCoachesDropdown = () => { setIsCoachesDropdownOpen(false); };
+  const closeGameTypesDropdown = () => { setIsGameTypesDropdownOpen(false); };
   const closeNewsDropdown = () => { setIsNewsDropdownOpen(false); };
   const closeReportsDropdown = () => { setIsReportsDropdownOpen(false); };
 
-  // Заглушка
-  const handleSelection = (reportType) => {
-    setIsTrainingSessionsDropdownOpen(false);
-    setIsTrainingTypesDropdownOpen(false);
-    setIsCoachesDropdownOpen(false);
-    setIsNewsDropdownOpen(false);
-    setIsReportsDropdownOpen(false);
-  };
-  //
-
   // Логика для изменения записей
-  const handleEditTraining = (trainingId) => {
-    setEditSthId(trainingId);
-    setActiveTab("editTraining");
-  }
-
-  const handleEditTrainingType = (trainingTypeId) => {
-    setEditSthId(trainingTypeId);
-    setActiveTab("editTrainingType");
-  }
-
-  const handleEditCoach = (coachId) => {
-    setEditSthId(coachId);
-    setActiveTab("editCoach");
+  const handleEditGameType = (gameTypeId) => {
+    setEditSthId(gameTypeId);
+    setActiveTab("editGameType");
   }
 
   const handleEditPost = (postId) => {
@@ -184,22 +151,23 @@ function AdminPanel({ token }) {
     <div className="Dashboard">
       <nav className="Dashboard-nav">
         <ul className="Dashboard-nav-list">
+
           <li
-            className={activeTab === "trainings" ? "active" : ""}
-            onMouseEnter={toggleTrainingSessionsDropdown}
-            onMouseLeave={closeTrainingSessionsDropdown}
+            className={activeTab === "GameTypes" ? "active" : ""}
+            onMouseEnter={toggleGameTypesDropdown}
+            onMouseLeave={closeGameTypesDropdown}
           >
-            <button>Тренировки</button>
-            {isTrainingSessionsDropdownOpen && (
+            <button>Виды игр</button>
+            {isGameTypesDropdownOpen && (
               <ul className="dropdown-menu">
-                <li className={activeTab === "addTrainingSession" ? "active" : ""}>
-                  <button onClick={() => setActiveTab("addTrainingSession")}>
-                    Добавить тренировку
+                <li className={activeTab === "addGameType" ? "active" : ""}>
+                  <button onClick={() => setActiveTab("addGameType")}>
+                    Добавить вид игры
                   </button>
                 </li>
-                <li className={activeTab === "infoTrainings" ? "active" : ""}>
-                  <button onClick={() => setActiveTab("infoTrainings")}>
-                    Изменить тренировки
+                <li className={activeTab === "infoGameTypes" ? "active" : ""}>
+                  <button onClick={() => setActiveTab("infoGameTypes")}>
+                    Изменить вид игры
                   </button>
                 </li>
               </ul>
@@ -207,51 +175,7 @@ function AdminPanel({ token }) {
           </li>
 
           <li
-            className={activeTab === "trainingTypes" ? "active" : ""}
-            onMouseEnter={toggleTrainingTypesDropdown}
-            onMouseLeave={closeTrainingTypesDropdown}
-          >
-            <button>Виды тренировок</button>
-            {isTrainingTypesDropdownOpen && (
-              <ul className="dropdown-menu">
-                <li className={activeTab === "addTrainingType" ? "active" : ""}>
-                  <button onClick={() => setActiveTab("addTrainingType")}>
-                    Добавить вид тренировки
-                  </button>
-                </li>
-                <li className={activeTab === "infoTrainingTypes" ? "active" : ""}>
-                  <button onClick={() => setActiveTab("infoTrainingTypes")}>
-                    Изменить вид тренировки
-                  </button>
-                </li>
-              </ul>
-            )}
-          </li>
-
-          <li
-            className={activeTab === "trainingTypes" ? "active" : ""}
-            onMouseEnter={toggleCoachesDropdown}
-            onMouseLeave={closeCoachesDropdown}
-          >
-            <button>Тренеры</button>
-            {isCoachesDropdownOpen && (
-              <ul className="dropdown-menu">
-                <li className={activeTab === "addCoach" ? "active" : ""}>
-                  <button onClick={() => setActiveTab("addCoach")}>
-                    Добавить тренера
-                  </button>
-                </li>
-                <li className={activeTab === "infoCoaches" ? "active" : ""}>
-                  <button onClick={() => setActiveTab("infoCoaches")}>
-                    Изменить тренера
-                  </button>
-                </li>
-              </ul>
-            )}
-          </li>
-
-          <li
-            className={activeTab === "trainingTypes" ? "active" : ""}
+            className={activeTab === "GameTypes" ? "active" : ""}
             onMouseEnter={toggleNewsDropdown}
             onMouseLeave={closeNewsDropdown}
           >
@@ -305,20 +229,14 @@ function AdminPanel({ token }) {
         </ul>
       </nav>
       <div className="Dashboard-content">      
-        {activeTab === "addTrainingSession" && (<AddTrainingSession token={token} />)}
-        {activeTab === "addTrainingType" && <AddTrainingType token={token} />}
-        {activeTab === "addCoach" && <AddCoach token={token} />}
+
+        {activeTab === "addGameType" && <AddGameType token={token} />}
+        {activeTab === "editGameType" && <EditGameType token={token} gameTypeID={editSthId} setActiveTab={setActiveTab} />}
+        {activeTab === "infoGameTypes" && <InfoGameTypes token={token} handleEditGameType={handleEditGameType} />}
+
         {activeTab === "addPost" && <AddPost token={token} />}
-
-        {activeTab === "infoTrainings" && <InfoTrainings token={token} handleEditTraining={handleEditTraining} />}
-        {activeTab === "infoCoaches" && <InfoCoaches token={token} handleEditCoach={handleEditCoach} />}
+        {activeTab === "editPost" && <EditPost token={token} postID={editSthId} setActiveTab={setActiveTab} />}
         {activeTab === "infoPosts" && <InfoPosts token={token} handleEditPost={handleEditPost} />}
-        {activeTab === "infoTrainingTypes" && <InfoTrainingTypes token={token} handleEditTrainingType={handleEditTrainingType} />}
-
-        {activeTab === "editTraining" && <EditTraining token={token} trainingId={editSthId} setActiveTab={setActiveTab} />}
-        {activeTab === "editTrainingType" && <EditTrainingType token={token} trainingTypeId={editSthId} setActiveTab={setActiveTab} />}
-        {activeTab === "editCoach" && <EditCoach token={token} coachId={editSthId} setActiveTab={setActiveTab} />}
-        {activeTab === "editPost" && <EditPost token={token} postId={editSthId} setActiveTab={setActiveTab} />}
 
         {activeTab === "reportPage" && <ReportPage token={token} />}
 

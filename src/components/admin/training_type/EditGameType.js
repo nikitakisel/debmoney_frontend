@@ -11,17 +11,17 @@ import "../../../App.css";
 
 const API_BASE_URL = "http://localhost:8000";
 
-function EditTrainingType({ token, trainingTypeId, setActiveTab }) {
-  const [trainingName, setTrainingName] = useState("");
+function EditGameType({ token, gameTypeID, setActiveTab }) {
+  const [gameName, setGameName] = useState("");
   const [description, setDescription] = useState("");
 
-  const handleEditTrainingType = async (e) => {
+  const handleEditGameType = async (e) => {
     e.preventDefault();
     try {
       const response = await axios.put(
-        `${API_BASE_URL}/training_types/${trainingTypeId}`,
+        `${API_BASE_URL}/game_types/${gameTypeID}`,
         {
-          training_name: trainingName,
+          game_name: gameName,
           description: description,
         },
         {
@@ -29,51 +29,44 @@ function EditTrainingType({ token, trainingTypeId, setActiveTab }) {
         }
       );
       alert("Данные успешно изменены!");
-      setActiveTab("infoTrainingTypes");
+      setActiveTab("infoGameTypes");
     } catch (error) {
-      console.error("Edit training type failed:", error);
-      alert("Edit training type failed. Check the console for details.");
+      console.error("Edit game type failed:", error);
+      alert("Edit game type failed. Check the console for details.");
     }
   };
 
   useEffect(() => {
-    const fetchTrainingType = async () => {
+    const fetchGameType = async () => {
       try {
-        const response = await axios.get(
-          `${API_BASE_URL}/training_types/${trainingTypeId}`,
-          {
-            training_name: trainingName,
-            description: description,
-          },
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
+        const response = await axios.get(`${API_BASE_URL}/game_types/${gameTypeID}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const data = response.data;
-        setTrainingName(data.training_name);
+        setGameName(data.game_name);
         setDescription(data.description);
       } catch (error) {
-        console.error("Fetch training type failed:", error);
-        alert("Fetch training type failed. Check the console for details.");
+        console.error("Fetch game type failed:", error);
+        alert("Fetch game type failed. Check the console for details.");
       }
     };
-    fetchTrainingType();
+    fetchGameType();
   }, [token]);
 
   return (
     <div>
-      <h2 className="Chapter-title">Изменить вид тренировки</h2>
+      <h2 className="Chapter-title">Изменить вид игры</h2>
       <div className="Auth-form-container">
-        <form className="Auth-form" onSubmit={handleEditTrainingType}>
+        <form className="Auth-form" onSubmit={handleEditGameType}>
           <div className="Auth-form-content">
             <div className="form-group mt-3">
-              <label>Вид тренировки</label>
+              <label>Вид игры</label>
               <input
                 type="text"
                 className="form-control mt-1"
-                placeholder="Введите вид тренировки"
-                value={trainingName}
-                onChange={(e) => setTrainingName(e.target.value)}
+                placeholder="Введите вид игры"
+                value={gameName}
+                onChange={(e) => setGameName(e.target.value)}
               />
             </div>
             <div className="form-group mt-3">
@@ -81,7 +74,7 @@ function EditTrainingType({ token, trainingTypeId, setActiveTab }) {
               <input
                 type="text"
                 className="form-control mt-1"
-                placeholder="Введите описание вида тренировки"
+                placeholder="Введите описание вида игры"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -99,4 +92,4 @@ function EditTrainingType({ token, trainingTypeId, setActiveTab }) {
   );
 }
 
-export default EditTrainingType;
+export default EditGameType;

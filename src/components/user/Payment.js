@@ -36,9 +36,13 @@ function getPaymentSystemName(cardNumber) {
 
 function Payment({ token }) {
   const [playerID, setPlayerID] = useState(null);
+  const [playerBalance, setPlayerBalance] = useState(0.0);
+
   const [paymentCards, setPaymentCards] = useState([]);
   const [selectedCardID, setSelectedCardID] = useState(null);
-  const [selectedTopUpAmount, setSelectedTopUpAmount] = useState("");
+  const [selectedTransactionType, setSelectedTransaction] = useState("topUp");
+  const [selectedTransactionAmount, setSelectedTransactionAmount] =
+    useState("");
 
   const [newCardNumber, setNewCardNumber] = useState("");
   const [newCardMM, setNewCardMM] = useState("");
@@ -58,6 +62,7 @@ function Payment({ token }) {
           }
         );
         setPlayerID(getPlayerIdResponse.data.id);
+        fetchPlayerBalance(getPlayerIdResponse.data.id);
       } catch (error) {
         console.error("Error fetching resident info:", error);
         alert("Failed to fetch resident info. Check the console for details.");
@@ -68,6 +73,18 @@ function Payment({ token }) {
     fetchPaymentCards();
     fetchPaymentHistory();
   }, [token]);
+
+  const fetchPlayerBalance = async (id) => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/players/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setPlayerBalance(response.data.balance);
+    } catch (error) {
+      console.error("Error fetching player balance:", error);
+      alert("Failed to fetch player balance. Check the console for details.");
+    }
+  };
 
   const fetchPaymentCards = async () => {
     try {
@@ -111,26 +128,30 @@ function Payment({ token }) {
     setNewCardCVC("");
   };
 
-  const handleTopUpBalance = async (e) => {
+  const handleTransaction = async (e) => {
     e.preventDefault();
     try {
       const response = await axios.post(
-        `${API_BASE_URL}/top_up_balance/`,
+        `${API_BASE_URL}/transaction/`,
         {
           card_id: selectedCardID,
-          amount: parseFloat(selectedTopUpAmount),
+          amount:
+            selectedTransactionType == "topUp"
+              ? parseFloat(selectedTransactionAmount)
+              : -parseFloat(selectedTransactionAmount),
         },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      alert("Баланс успешно пополнен!");
+      alert("Транзакция выполнена успешно!");
       setSelectedCardID(null);
-      setSelectedTopUpAmount("");
+      setSelectedTransactionAmount("");
+      fetchPlayerBalance(playerID);
       fetchPaymentHistory();
     } catch (error) {
-      console.error("Error top up balance:", error);
-      alert("Failed to top up balance. Check the console for details.");
+      console.error("Error execute a transaction:", error);
+      alert("Failed to execute transaction. Check the console for details.");
     }
   };
 
@@ -144,7 +165,9 @@ function Payment({ token }) {
         paymentCards.filter((paymentCard) => paymentCard.id !== paymentCardID)
       );
       setPaymentHistory(
-        paymentHistory.filter((history) => history.payment_card_id !== paymentCardID)
+        paymentHistory.filter(
+          (history) => history.payment_card_id !== paymentCardID
+        )
       );
       alert("Карта успешно удалена!");
     } catch (error) {
@@ -196,6 +219,31 @@ function Payment({ token }) {
   const handleSelectedCardChange = (event) => {
     const selectedValue = event.target.value;
     setSelectedCardID(selectedValue === "all" ? null : selectedValue);
+  };
+
+  const handleSelectedTransactionChange = (event) => {
+    const selectedValue = event.target.value;
+    setSelectedTransaction(selectedValue);
+  };
+
+  const handleSelectedTransactionAmountChange = (event) => {
+    const inputValue = event.target.value;
+    var cleanedValue = inputValue.replace(/[^0-9.]/g, '');
+    const hasMultipleDots = cleanedValue.split('.').length > 2;
+
+    if (hasMultipleDots) {
+        return;
+    }
+
+    if (cleanedValue.indexOf('.') != -1 && cleanedValue.length > cleanedValue.indexOf('.') + 3) {
+        cleanedValue = cleanedValue.substr(0, cleanedValue.indexOf('.') + 3)
+    }
+    
+    const numberValue = parseFloat(cleanedValue);
+
+    if (numberValue >= 0 || cleanedValue === '') {
+      setSelectedTransactionAmount(cleanedValue);
+    }
   };
 
   const handleViewCardChange = (event) => {
@@ -288,16 +336,16 @@ function Payment({ token }) {
         </div>
       </div>
 
-      <h2 className="Chapter-title">Пополнить баланс</h2>
+      <h2 className="Chapter-title">Пополнить баланс / Вывести сумму</h2>
       <div className="Auth-form-container">
-        <form className="Auth-form" onSubmit={handleTopUpBalance}>
+        <form className="Auth-form" onSubmit={handleTransaction}>
           <div className="Auth-form-content">
             <select
               className="Select-combobox"
               onChange={handleSelectedCardChange}
               value={selectedCardID || "all"}
             >
-              <option value="all">Выберите способ оплаты</option>
+              <option value="all">Выберите карту для операции</option>
               {paymentCards.map((paymentCard) => (
                 <option key={paymentCard.id} value={paymentCard.id}>
                   {getPaymentSystemName(
@@ -309,13 +357,22 @@ function Payment({ token }) {
               ))}
             </select>
 
+            <select
+              className="Select-combobox"
+              onChange={handleSelectedTransactionChange}
+              value={selectedTransactionType || "topUp"}
+            >
+              <option value="topUp">Пополнить счёт аккаунта</option>
+              <option value="withdraw">Вывести сумму на карту</option>
+            </select>
+
             <div className="form-group mt-3">
               <input
                 type="text"
                 className="form-control mt-1"
-                value={selectedTopUpAmount}
+                value={selectedTransactionAmount}
                 placeholder="Укажите сумму пополнения"
-                onChange={(e) => setSelectedTopUpAmount(e.target.value)}
+                onChange={handleSelectedTransactionAmountChange}
               />
             </div>
 
@@ -329,7 +386,10 @@ function Payment({ token }) {
       </div>
 
       <div className="Cabura-wrapper">
-        <h2 className="Chapter-title">История пополнений</h2>
+        <h2 className="Chapter-title">История транзакций</h2>
+        <h3 className="Chapter-title">
+          Ваш баланс: {playerBalance.toFixed(2)}
+        </h3>
         <div className="Select-wrapper">
           <select
             className="Select-combobox"

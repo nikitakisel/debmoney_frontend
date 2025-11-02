@@ -11,17 +11,17 @@ import "../../../App.css";
 
 const API_BASE_URL = "http://localhost:8000";
 
-function AddTrainingType({ token }) {
-  const [trainingName, setTrainingName] = useState("");
+function AddGameType({ token }) {
+  const [gameName, setGameName] = useState("");
   const [description, setDescription] = useState("");
 
-  const handleAddTrainingType = async (e) => {
+  const handleAddGameType = async (e) => {
     e.preventDefault();
     try {
       const response = await axios.post(
-        `${API_BASE_URL}/training_types/`,
+        `${API_BASE_URL}/game_types/`,
         {
-          training_name: trainingName,
+          game_name: gameName,
           description: description,
         },
         {
@@ -29,7 +29,7 @@ function AddTrainingType({ token }) {
         }
       );
       alert("Данные успешно обновлены!");
-      setTrainingName("");
+      setGameName("");
       setDescription("");
     } catch (error) {
       console.error("Add coach failed:", error);
@@ -41,18 +41,18 @@ function AddTrainingType({ token }) {
 
   return (
     <div>
-      <h2 className="Chapter-title">Добавить вид тренировки</h2>
+      <h2 className="Chapter-title">Добавить вид игры</h2>
       <div className="Auth-form-container">
-        <form className="Auth-form" onSubmit={handleAddTrainingType}>
+        <form className="Auth-form" onSubmit={handleAddGameType}>
           <div className="Auth-form-content">
             <div className="form-group mt-3">
-              <label>Вид тренировки</label>
+              <label>Вид игры</label>
               <input
                 type="text"
                 className="form-control mt-1"
-                placeholder="Введите вид тренировки"
-                value={trainingName}
-                onChange={(e) => setTrainingName(e.target.value)}
+                placeholder="Введите вид игры"
+                value={gameName}
+                onChange={(e) => setGameName(e.target.value)}
               />
             </div>
             <div className="form-group mt-3">
@@ -60,7 +60,7 @@ function AddTrainingType({ token }) {
               <input
                 type="text"
                 className="form-control mt-1"
-                placeholder="Введите описание вида тренировки"
+                placeholder="Введите описание вида игры"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -78,4 +78,4 @@ function AddTrainingType({ token }) {
   );
 }
 
-export default AddTrainingType;
+export default AddGameType;

@@ -11,7 +11,7 @@ import "../../../App.css";
 
 const API_BASE_URL = "http://localhost:8000";
 
-function EditPost({ token, postId, setActiveTab }) {
+function EditPost({ token, postID, setActiveTab }) {
   const [userId, setUserId] = useState("");
 
   const [postTitle, setPostTitle] = useState("");
@@ -41,7 +41,7 @@ function EditPost({ token, postId, setActiveTab }) {
     e.preventDefault();
     try {
       const response = await axios.put(
-        `${API_BASE_URL}/news/${postId}`,
+        `${API_BASE_URL}/news/${postID}`,
         {
           post_title: postTitle,
           post_info: postInfo,
@@ -74,7 +74,7 @@ function EditPost({ token, postId, setActiveTab }) {
 
     const fetchPostInfo = async () => {
       try {
-        const response = await axios.get(`${API_BASE_URL}/news/${postId}`, {
+        const response = await axios.get(`${API_BASE_URL}/news/${postID}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = response.data;
