@@ -13,9 +13,9 @@ import "../../App.css";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
-import AddGameType from "./training_type/AddGameType";
-import EditGameType from "./training_type/EditGameType";
-import InfoGameTypes from "./training_type/InfoGameTypes";
+import AddGameType from "./game_type/AddGameType";
+import EditGameType from "./game_type/EditGameType";
+import InfoGameTypes from "./game_type/InfoGameTypes";
 
 import AddPost from "./posts/AddPost";
 import EditPost from "./posts/EditPost";
