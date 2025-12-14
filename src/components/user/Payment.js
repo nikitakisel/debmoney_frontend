@@ -9,7 +9,7 @@ import {
 } from "react-router-dom";
 import "../../App.css";
 
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "http://localhost:8000/api/v1";
 
 function getPaymentSystemName(cardNumber) {
   if (

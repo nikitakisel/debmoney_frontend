@@ -23,7 +23,7 @@ import InfoPosts from "./posts/InfoPosts";
 
 import ReportPage from "./ReportPage";
 
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "http://localhost:8000/api/v1";
 
 function AdminPanel({ token }) {
   const [activeTab, setActiveTab] = useState("infoPosts");

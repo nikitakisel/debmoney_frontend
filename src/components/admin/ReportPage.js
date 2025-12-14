@@ -12,7 +12,7 @@ import "../../App.css";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "http://localhost:8000/api/v1";
 
 function ReportPage({ token }) {
   const [gameTypes, setGameTypes] = useState([]);

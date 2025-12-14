@@ -8,7 +8,7 @@ import Register from './components/Register';
 import Dashboard from './components/user/Dashboard';
 import AdminPanel from './components/admin/AdminPanel';
 
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = 'http://localhost:8000/api/v1';
 
 function App() {
   const admins = ['administrator'];
